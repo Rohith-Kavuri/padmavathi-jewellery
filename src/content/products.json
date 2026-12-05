@@ -1072,6 +1072,62 @@
       "image": "/images/uploads/whatsapp-image-2026-12-05-at-09.47.36.jpeg",
       "name_en": "Gold ring",
       "category": "Rings"
+    },
+    {
+      "name_te": "బంగారు ఉంగరం",
+      "show_price": true,
+      "metal": "Gold",
+      "price": 0,
+      "tag": "",
+      "id": 21,
+      "image": "/images/uploads/whatsapp-image-2026-12-05-at-09.47.39-2-.jpeg",
+      "name_en": "Gold ring",
+      "category": "Rings"
+    },
+    {
+      "name_te": "బంగారు ఉంగరం",
+      "show_price": true,
+      "metal": "Gold",
+      "price": 2,
+      "tag": "",
+      "id": 21,
+      "image": "/images/uploads/whatsapp-image-2026-12-05-at-09.47.38.jpeg",
+      "name_en": "Gold ring",
+      "category": "Rings"
+    },
+    {
+      "name_te": "బంగారు ఉంగరం",
+      "show_price": true,
+      "metal": "Gold",
+      "price": 0,
+      "tag": "",
+      "id": 29,
+      "image": "/images/uploads/whatsapp-image-2026-12-05-at-09.47.37.jpeg",
+      "name_en": "Gold ring",
+      "category": "Rings"
+    },
+    {
+      "name_te": "బంగారు ఉంగరం",
+      "show_price": true,
+      "metal": "Gold",
+      "price": 0,
+      "weight": 0,
+      "tag": "",
+      "id": 21,
+      "image": "/images/uploads/whatsapp-image-2026-12-05-at-09.47.39-1-.jpeg",
+      "name_en": "Gold ring",
+      "category": "Rings"
+    },
+    {
+      "name_te": "బంగారు ఉంగరం",
+      "show_price": true,
+      "metal": "Gold",
+      "price": 0,
+      "tag": "",
+      "id": 21,
+      "image": "/images/uploads/whatsapp-image-2026-12-05-at-09.47.39.jpeg",
+      "name_en": "Gold ring",
+      "category": "Rings"
     }
   ]
 }
