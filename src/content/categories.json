@@ -8,52 +8,52 @@
     },
     {
       "key": "Bangles",
-      "label_en": "Bangles",
+      "label_en": "BANGLES",
       "label_te": "గాజులు",
       "image": "/images/uploads/img-20261024-wa0149.jpg"
     },
     {
       "key": "Rings",
-      "label_en": "Rings",
+      "label_en": "RINGS",
       "label_te": "ఉంగరాలు",
       "image": "/images/uploads/file_000000002e5082118615788f71dbcc53.png"
     },
     {
       "key": "Chains",
-      "label_en": "Chains",
+      "label_en": "CHAINS",
       "label_te": "గొలుసులు",
       "image": "/images/uploads/file_00000000c22c820893c9e30ee6a9cce1.png"
     },
     {
       "image": "/images/uploads/img-20261025-wa0014.jpg",
-      "label_en": "GuttaPusalu Necklaces",
+      "label_en": "GUTTA PUSALA NECKLACES",
       "key": "GuttaPusalu Necklaces"
     },
     {
       "image": "/images/uploads/img-20261025-wa0019.jpg",
-      "label_en": "Kundan Mango Mala",
+      "label_en": "KUNDAN MANGO MALA",
       "key": "Kundan Mango Mala"
     },
     {
       "image": "/images/uploads/img-20261028-wa0030.jpg",
-      "label_en": "Ear Ring",
+      "label_en": "EAR RINGS",
       "label_te": "చెవిపోగులు",
       "key": "Ear Rings"
     },
     {
-      "label_en": "Couple ring",
+      "label_en": "COUPLE RINGS",
       "key": "1",
       "image": "/images/uploads/img-20261029-wa0031-1-.jpg"
     },
     {
       "image": "/images/uploads/img-20261030-wa0000.jpg",
-      "label_en": "Temple Jewellery",
+      "label_en": "TEMPLE JEWELLERY",
       "key": "Temple Jewellery"
     },
     {
       "label_te": "పులిగోరు లాకెట్ ",
       "key": "21",
-      "label_en": "Puligoru pendant",
+      "label_en": "PULIGORU PENDENT",
       "image": "/images/uploads/whatsapp-image-2026-12-07-at-23.06.31-2-.jpeg"
     }
   ]
