@@ -5,7 +5,7 @@ import markImg from "../assets/hero-logo-mark.webp";
 import nameImg from "../assets/hero-logo-name.webp";
 import subImg from "../assets/hero-logo-sub.webp";
 import LotusReveal from "./LotusReveal";
-import { FESTIVE, DiwaliSlide } from "./Festive";
+import { FESTIVE, WishesSlide } from "./Festive";
 import backdropImg from "../assets/hero-temple-necklace-hd.webp";
 import { useLang } from "../i18n/LanguageContext";
 import heroFile from "../content/hero.json";
@@ -433,7 +433,7 @@ export default function HeroImageCarousel({ fullBleed = false, children }) {
           {s.type === "brand" ? (
             <BrandSlide t={t} />
           ) : s.type === "wishes" ? (
-            <DiwaliSlide />
+            <WishesSlide />
           ) : s.type === "video" ? (
             <VideoSlide slide={s} active={i === index && onScreen} load={warm.has(s.id)} alt={tx(s.alt)} onDuration={(d) => (videoLen.current[s.id] = d)} />
           ) : !warm.has(s.id) ? null : s.type === "gallery" ? (

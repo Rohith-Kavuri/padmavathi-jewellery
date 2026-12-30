@@ -214,15 +214,26 @@ collections:
             time_format: false
             required: false
             hint: "Optional. The decorations disappear by themselves after this date. Leave empty to keep them until you switch festive mode off."
+          - name: theme
+            label: Festive look
+            widget: select
+            default: diwali
+            required: false
+            hint: "Diwali: glowing diyas, rangoli and fireworks. Sankranti & New Year: kites, muggulu, a Pongal pot with sugarcane, a rising sun and gold sparkles."
+            options:
+              - { label: "Diwali", value: diwali }
+              - { label: "Sankranti & New Year", value: sankranti }
           - { name: title_en, label: Festive heading (English), widget: string, hint: "e.g. DHANTERAS & DIWALI FESTIVE COLLECTION, SANKRANTI SPECIALS" }
           - { name: title_te, label: Festive heading (Telugu), widget: string, required: false }
           - { name: text_en, label: Message or offer (English), widget: string, required: false, hint: "Your festive offer or a short message, e.g. 'Making charges from 6% till Diwali'. Leave empty for just the heading." }
           - { name: text_te, label: Message or offer (Telugu), widget: string, required: false }
           - { name: show_thoranam, label: Show the marigold thoranam, widget: boolean, default: true, required: false }
-          - { name: show_diyas, label: Show the diyas, widget: boolean, default: true, required: false }
-          - { name: show_wishes_slide, label: Show the festive wishes slide, widget: boolean, default: true, required: false, hint: "A slide with your festive greeting, rangoli, diyas and fireworks, right after the first banner slide." }
+          - { name: show_diyas, label: Show the diyas / kites in the band, widget: boolean, default: true, required: false, hint: "Diyas with the Diwali look, kites with the Sankranti look." }
+          - { name: show_wishes_slide, label: Show the festive wishes slide, widget: boolean, default: true, required: false, hint: "A slide with your festive greeting, right after the first banner slide, drawn in the festive look chosen above." }
           - { name: wish_title_en, label: Greeting (English), widget: string, required: false, hint: "e.g. Happy Diwali, Happy Sankranti" }
           - { name: wish_title_te, label: Greeting (Telugu), widget: string, required: false, hint: "e.g. దీపావళి శుభాకాంక్షలు" }
+          - { name: wish_title2_en, label: Second greeting (English, optional), widget: string, required: false, hint: "A smaller line under the greeting, e.g. '& Happy Sankranti'" }
+          - { name: wish_title2_te, label: Second greeting (Telugu, optional), widget: string, required: false, hint: "e.g. సంక్రాంతి శుభాకాంక్షలు" }
           - { name: wish_text_en, label: Wish message (English), widget: text, required: false }
           - { name: wish_text_te, label: Wish message (Telugu), widget: text, required: false }
       - name: prices
