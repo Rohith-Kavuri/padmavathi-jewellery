@@ -8,7 +8,12 @@ import wordmarkGold from "../assets/padmavathi-wordmark-gold.webp";
 // Festive mode (admin page: Homepage → Festive mode). When it's on — and
 // until the "turn off after" date passes — the site gets:
 //   • a marigold-and-mango-leaf thoranam hanging above the header
-//   • a band of glowing diyas under the hero with the festive message
+//   • a festive band under the hero with the festive message
+//   • a wishes slide right after the first banner slide
+// The "theme" picks the look of the band and the slide:
+//   diwali    — glowing diyas, rangoli and fireworks
+//   sankranti — Sankranti & New Year: kites, muggulu, a Pongal pot with
+//               sugarcane, a rising sun and gold sparkles
 // Everything is drawn in code, so it stays sharp and light.
 
 function todayISO() {
@@ -19,6 +24,7 @@ function todayISO() {
 const until = festiveFile.until ? String(festiveFile.until).slice(0, 10) : "";
 export const FESTIVE = {
   on: festiveFile.enabled === true && (!until || todayISO() <= until),
+  theme: festiveFile.theme === "sankranti" ? "sankranti" : "diwali",
   thoranam: festiveFile.show_thoranam !== false,
   diyas: festiveFile.show_diyas !== false,
   title: { en: festiveFile.title_en || "", te: festiveFile.title_te || festiveFile.title_en || "" },
@@ -26,6 +32,8 @@ export const FESTIVE = {
   wishes: festiveFile.show_wishes_slide !== false,
   wishTitle: { en: festiveFile.wish_title_en || "Happy Diwali", te: festiveFile.wish_title_te || festiveFile.wish_title_en || "దీపావళి శుభాకాంక్షలు" },
   wishText: { en: festiveFile.wish_text_en || "", te: festiveFile.wish_text_te || festiveFile.wish_text_en || "" },
+  // optional second greeting under the first (e.g. "& Happy Sankranti")
+  wishTitle2: { en: festiveFile.wish_title2_en || "", te: festiveFile.wish_title2_te || festiveFile.wish_title2_en || "" },
 };
 
 /* ---------------- thoranam ---------------- */
@@ -178,11 +186,18 @@ export function DiyaDefs() {
 export function FestiveBand() {
   const { t, tx } = useLang();
   if (!FESTIVE.on) return null;
+  const kites = FESTIVE.theme === "sankranti";
   const row = (side) => (
     <div className={`hidden sm:flex items-end gap-3 md:gap-5 ${side === "r" ? "flex-row-reverse" : ""}`}>
-      {[0, 0.4, 0.8].map((d, i) => (
-        <Diya key={i} delay={d + (side === "r" ? 0.2 : 0)} size={i === 0 ? 50 : 42 - i * 4} />
-      ))}
+      {[0, 0.4, 0.8].map((d, i) =>
+        kites ? (
+          <span key={i} className="vj-kite-sway inline-block" style={{ "--kd": `${5 + i}s`, "--kr0": `${side === "r" ? 8 : -8}deg`, "--kr1": `${side === "r" ? -4 : 4}deg`, marginBottom: i * 6 }}>
+            <Kite size={i === 0 ? 44 : 36 - i * 3} colors={KITE_COLORS[(i + (side === "r" ? 2 : 0)) % KITE_COLORS.length]} string={false} />
+          </span>
+        ) : (
+          <Diya key={i} delay={d + (side === "r" ? 0.2 : 0)} size={i === 0 ? 50 : 42 - i * 4} />
+        )
+      )}
     </div>
   );
   return (
@@ -190,7 +205,9 @@ export function FestiveBand() {
       id="festive-band"
       className="relative overflow-hidden px-4 md:px-8 py-5 md:py-6"
       style={{
-        background: "linear-gradient(90deg, #2c0610 0%, #6a1428 22%, #b4410c 50%, #6a1428 78%, #2c0610 100%)",
+        background: kites
+          ? "linear-gradient(90deg, #2c0610 0%, #7a1530 20%, #d0661c 50%, #7a1530 80%, #2c0610 100%)"
+          : "linear-gradient(90deg, #2c0610 0%, #6a1428 22%, #b4410c 50%, #6a1428 78%, #2c0610 100%)",
         borderTop: "1px solid rgba(242,196,90,0.6)",
         borderBottom: "1px solid rgba(242,196,90,0.6)",
       }}
@@ -201,9 +218,13 @@ export function FestiveBand() {
         <div className="flex-1 text-center min-w-0">
           {FESTIVE.diyas && (
             <div className="flex sm:hidden justify-center gap-4 mb-2">
-              <Diya size={34} />
-              <Diya size={34} delay={0.3} />
-              <Diya size={34} delay={0.6} />
+              {kites
+                ? [0, 1, 2].map((i) => (
+                    <span key={i} className="vj-kite-sway inline-block" style={{ "--kd": `${5 + i}s`, "--kr0": `${(i - 1) * 8}deg`, "--kr1": `${(1 - i) * 4}deg` }}>
+                      <Kite size={28} colors={KITE_COLORS[i]} string={false} />
+                    </span>
+                  ))
+                : [0, 0.3, 0.6].map((d) => <Diya key={d} size={34} delay={d} />)}
             </div>
           )}
           <div className="vj-gold-text text-base md:text-2xl font-bold" style={{ letterSpacing: "0.08em" }}>
@@ -404,4 +425,279 @@ export function DiwaliSlide() {
       </div>
     </div>
   );
+}
+
+/* ---------------- Sankranti & New Year ---------------- */
+
+// pairs of kite colours (two halves of each kite)
+export const KITE_COLORS = [
+  ["#e91e63", "#ffc107"],
+  ["#7b1fa2", "#ff7043"],
+  ["#00897b", "#fdd835"],
+  ["#d32f2f", "#1e88e5"],
+  ["#f57c00", "#43a047"],
+];
+
+// A paper kite (gaalipatam): two coloured halves, bamboo sticks, a small
+// tassel and, optionally, its string trailing away.
+export function Kite({ size = 60, colors = KITE_COLORS[0], string = true, stringTo = [40, 260] }) {
+  const [a, b] = colors;
+  return (
+    <svg viewBox="-50 -60 100 150" aria-hidden="true" style={{ width: size, height: typeof size === "number" ? size * 1.5 : "auto", overflow: "visible", display: "block" }}>
+      {string && <path d={`M0 54 C${stringTo[0] * 0.2} ${54 + stringTo[1] * 0.4} ${stringTo[0] * 0.9} ${54 + stringTo[1] * 0.55} ${stringTo[0]} ${54 + stringTo[1]}`} fill="none" stroke="#fff6e8" strokeOpacity="0.55" strokeWidth="1.1" />}
+      <path d="M0 -55 L40 -6 L0 -6Z" fill={a} />
+      <path d="M0 -55 L-40 -6 L0 -6Z" fill={b} />
+      <path d="M-40 -6 L0 54 L0 -6Z" fill={a} />
+      <path d="M40 -6 L0 54 L0 -6Z" fill={b} />
+      <path d="M0 -55 L40 -6 L0 54 L-40 -6Z" fill="none" stroke="#f2c45a" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M0 -55 L0 54" stroke="#7a4a12" strokeWidth="1.6" />
+      <path d="M-40 -6 Q0 -26 40 -6" fill="none" stroke="#7a4a12" strokeWidth="1.6" />
+      <circle cx="0" cy="-10" r="6" fill="#fff3c4" opacity="0.85" />
+      {/* tassel */}
+      <path d="M0 54 L-9 70 L9 70Z" fill={a} stroke="#f2c45a" strokeWidth="1" />
+      <path d="M-4 70 L-6 82 M0 70 L0 84 M4 70 L6 82" stroke={b} strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// A Sankranti muggu: white rice-flour lines around a grid of dots, coloured
+// petals, and a gobbemma (with a marigold on top) in the middle.
+function Muggu({ className = "", style }) {
+  const ring = (n, fn) => Array.from({ length: n }, (_, i) => fn(i, (i * 360) / n));
+  const petal = (r0, r1, w) => `M0 ${-r0} C${w} ${-r0 - (r1 - r0) * 0.3} ${w * 0.8} ${-r1 + 8} 0 ${-r1} C${-w * 0.8} ${-r1 + 8} ${-w} ${-r0 - (r1 - r0) * 0.3} 0 ${-r0}Z`;
+  const dots = [];
+  for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (Math.abs(i) + Math.abs(j) <= 3) dots.push([i * 26, j * 26]);
+  const W = "#fff6e8";
+  return (
+    <svg viewBox="-160 -160 320 320" className={className} style={style} aria-hidden="true">
+      <g className="vj-rg vj-rg-4">
+        {ring(16, (i, a) => (
+          <path key={i} d={petal(118, 156, 16)} transform={`rotate(${a})`} fill={["#e91e63", "#ff9800", "#43a047", "#7b1fa2"][i % 4]} stroke={W} strokeWidth="2.4" />
+        ))}
+        {ring(16, (i, a) => (
+          <circle key={i} cx="0" cy="-163" r="3.4" transform={`rotate(${a + 11.25})`} fill={W} />
+        ))}
+      </g>
+      <g className="vj-rg vj-rg-3">
+        <circle r="112" fill="none" stroke={W} strokeWidth="2.4" />
+        {ring(8, (i, a) => (
+          <path key={i} d="M0 -112 C26 -96 26 -74 0 -60 C-26 -74 -26 -96 0 -112Z" transform={`rotate(${a + 22.5})`} fill="none" stroke={W} strokeWidth="2.2" />
+        ))}
+      </g>
+      <g className="vj-rg vj-rg-2">
+        {/* the dot grid and the loops drawn round it */}
+        <g transform="rotate(45)">
+          <rect x="-86" y="-86" width="172" height="172" rx="12" fill="none" stroke={W} strokeWidth="2.2" />
+          {dots.map(([x, y], i) => (
+            <circle key={i} cx={x} cy={y} r="3.2" fill={W} />
+          ))}
+          {[-1, 1].map((sx) => [-1, 1].map((sy) => (
+            <path key={`${sx}${sy}`} d={`M${sx * 13} ${sy * 13} C${sx * 13} ${sy * 60} ${sx * 60} ${sy * 13} ${sx * 13} ${sy * 13}`} fill="none" stroke={W} strokeWidth="2.2" />
+          )))}
+        </g>
+      </g>
+      <g className="vj-rg vj-rg-1">
+        {ring(8, (i, a) => (
+          <path key={i} d={petal(10, 44, 11)} transform={`rotate(${a})`} fill={i % 2 ? "#ffc107" : "#ff7043"} stroke={W} strokeWidth="1.6" />
+        ))}
+        {/* gobbemma with a marigold */}
+        <ellipse cx="0" cy="4" rx="15" ry="12" fill="#6b8f2a" stroke={W} strokeWidth="1.6" />
+        <circle cx="0" cy="-5" r="7" fill="#f5a623" />
+        <circle cx="0" cy="-5" r="3" fill="#c0560a" />
+      </g>
+    </svg>
+  );
+}
+
+// A stalk of sugarcane with its leaves.
+function Sugarcane({ x, angle }) {
+  const knots = [0, 1, 2, 3, 4, 5, 6];
+  return (
+    <g transform={`translate(${x} 60) rotate(${angle})`}>
+      <rect x="-8" y="-176" width="16" height="178" rx="6" fill="url(#vjCane)" />
+      {knots.map((k) => (
+        <rect key={k} x="-9" y={-156 + k * 24} width="18" height="4" rx="2" fill="#2e0c24" opacity="0.8" />
+      ))}
+      <path d="M-2 -172 C-40 -196 -62 -190 -88 -216 C-54 -210 -28 -202 -2 -180Z" fill="#2e7d32" />
+      <path d="M2 -172 C34 -206 58 -206 80 -232 C56 -204 34 -192 4 -178Z" fill="#43a047" />
+      <path d="M0 -176 C-10 -216 2 -238 -6 -266 C12 -238 10 -206 4 -178Z" fill="#388e3c" />
+      <path d="M0 -176 C-24 -206 -30 -230 -50 -250 C-26 -236 -12 -212 2 -180Z" fill="#66bb6a" />
+    </g>
+  );
+}
+
+// A decorated Pongal pot overflowing with pongali, turmeric leaves tied at
+// its neck, sugarcane on both sides and a little steam rising.
+function PongalPot({ style, className = "" }) {
+  return (
+    <svg viewBox="-130 -260 260 340" className={className} style={style} aria-hidden="true">
+      <defs>
+        <linearGradient id="vjCane" x1="0" x2="1">
+          <stop offset="0" stopColor="#4a1a3c" />
+          <stop offset="0.45" stopColor="#8e3b6e" />
+          <stop offset="1" stopColor="#3a1030" />
+        </linearGradient>
+        <radialGradient id="vjPot" cx="38%" cy="35%" r="75%">
+          <stop offset="0" stopColor="#e8803c" />
+          <stop offset="0.55" stopColor="#b4481a" />
+          <stop offset="1" stopColor="#6e260c" />
+        </radialGradient>
+        <linearGradient id="vjBrass" x1="0" x2="1">
+          <stop offset="0" stopColor="#b8862b" />
+          <stop offset="0.5" stopColor="#fff3c4" />
+          <stop offset="1" stopColor="#b8862b" />
+        </linearGradient>
+      </defs>
+      <Sugarcane x={-62} angle={-16} />
+      <Sugarcane x={62} angle={16} />
+      {/* steam */}
+      <g fill="none" stroke="#fff6e8" strokeWidth="3" strokeLinecap="round" opacity="0.55">
+        <path className="vj-steam" d="M-16 -150 C-26 -170 -6 -182 -16 -204" />
+        <path className="vj-steam" style={{ animationDelay: "1.1s" }} d="M14 -152 C4 -174 24 -186 14 -210" />
+      </g>
+      {/* pot */}
+      <path d="M-40 -96 L40 -96 L36 -78 C86 -64 100 -10 82 26 C66 58 30 70 0 70 C-30 70 -66 58 -82 26 C-100 -10 -86 -64 -36 -78Z" fill="url(#vjPot)" stroke="#5a1e08" strokeWidth="2" />
+      <ellipse cx="0" cy="-96" rx="42" ry="9" fill="#7a2e10" stroke="url(#vjBrass)" strokeWidth="3" />
+      {/* white kolam band with red kumkum dots */}
+      <path d="M-84 -8 Q-60 -20 -42 -8 Q-21 6 0 -8 Q21 -22 42 -8 Q60 6 84 -8" fill="none" stroke="#fff6e8" strokeWidth="3" />
+      <path d="M-82 10 Q-60 -2 -42 10 Q-21 24 0 10 Q21 -4 42 10 Q60 24 82 10" fill="none" stroke="#fff6e8" strokeWidth="3" />
+      {[-63, -21, 21, 63].map((x) => (
+        <circle key={x} cx={x} cy="1" r="4.2" fill="#d50000" />
+      ))}
+      <path d="M-56 -46 Q0 -60 56 -46" fill="none" stroke="#f5c518" strokeWidth="3" />
+      {/* turmeric leaves tied at the neck */}
+      <path d="M-30 -84 C-62 -96 -76 -76 -96 -86 C-78 -66 -56 -70 -30 -80Z" fill="#2e7d32" stroke="#1b5e20" strokeWidth="1" />
+      <path d="M30 -84 C62 -96 76 -76 96 -86 C78 -66 56 -70 30 -80Z" fill="#388e3c" stroke="#1b5e20" strokeWidth="1" />
+      <path d="M-38 -82 Q0 -74 38 -82" fill="none" stroke="#f5c518" strokeWidth="3.4" />
+      {/* pongali boiling over */}
+      <path d="M-44 -100 C-50 -118 -30 -132 -14 -124 C-6 -142 22 -142 28 -124 C44 -132 58 -112 44 -98 C52 -88 46 -70 40 -78 C36 -90 -34 -90 -38 -76 C-48 -70 -54 -90 -44 -100Z" fill="#fff8ea" stroke="#e9d9b8" strokeWidth="1.4" />
+      <circle cx="-8" cy="-118" r="3" fill="#e9c46a" />
+      <circle cx="12" cy="-112" r="2.6" fill="#e9c46a" />
+    </svg>
+  );
+}
+
+const SKY_KITES = [
+  // left %, top %, size (× hero height), colours, string end, sway, where
+  // laptops: five kites in the open sky beside the greeting
+  [10, 10, 0.17, 0, [70, 300], [-14, -4], "hidden lg:block"],
+  [86, 8, 0.15, 1, [-80, 320], [12, 3], "hidden lg:block"],
+  [94, 46, 0.11, 2, [-60, 240], [8, -2], "hidden lg:block"],
+  [5, 52, 0.1, 3, [50, 220], [-6, 6], "hidden lg:block"],
+  [74, 26, 0.09, 4, [-40, 260], [6, -6], "hidden lg:block"],
+  // phones and tablets: two small kites tucked into the top corners
+  [7, -1.5, 0.085, 0, [30, 160], [-10, -2], "lg:hidden"],
+  [93, -1.5, 0.085, 1, [-30, 170], [10, 2], "lg:hidden"],
+];
+
+// The Sankranti & New Year wishes slide: a sunrise sky with kites, gold New
+// Year sparkles, muggulu in the corners and the Pongal pot at the bottom.
+export function SankrantiSlide() {
+  const { lang, tx } = useLang();
+  const other = lang === "te" ? FESTIVE.wishTitle.en : FESTIVE.wishTitle.te;
+  return (
+    <div
+      className="vj-sankranti absolute inset-0 overflow-hidden"
+      style={{ background: "radial-gradient(ellipse 120% 95% at 50% 100%, #f9b13a 0%, #e0721f 18%, #a8312a 40%, #5c0f20 64%, #2a050f 86%, #16020a 100%)" }}
+    >
+      {/* the rising sun and its rays */}
+      <div className="vj-sunrise absolute left-1/2 pointer-events-none" style={{ bottom: "calc(var(--hero-h) * -0.5)", width: "calc(var(--hero-h) * 1.05)", aspectRatio: "1", transform: "translateX(-50%)" }} aria-hidden="true">
+        <svg viewBox="-100 -100 200 200" className="absolute inset-0 w-full h-full">
+          <defs>
+            <radialGradient id="vjSun">
+              <stop offset="0" stopColor="#fff1b8" />
+              <stop offset="0.45" stopColor="#ffc94a" />
+              <stop offset="0.8" stopColor="#f59b23" stopOpacity="0.45" />
+              <stop offset="1" stopColor="#f59b23" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <g className="vj-sun-rays" opacity="0.2">
+            {Array.from({ length: 24 }, (_, i) => (
+              <path key={i} d="M-2.2 -48 L0 -84 L2.2 -48Z" transform={`rotate(${i * 15})`} fill="#ffe6a0" />
+            ))}
+          </g>
+          <circle r="50" fill="url(#vjSun)" />
+        </svg>
+      </div>
+
+      {/* muggulu peeking in from the bottom corners */}
+      <Muggu className="vj-rangoli vj-muggu-l absolute left-0 pointer-events-none" style={{ "--rx": "-50%" }} />
+      <Muggu className="vj-rangoli vj-muggu-r absolute right-0 pointer-events-none" style={{ "--rx": "50%" }} />
+
+      {/* kites in the sky */}
+      {SKY_KITES.map(([x, y, s, c, to, [r0, r1], where], i) => (
+        <div
+          key={i}
+          className={`vj-kite-in absolute pointer-events-none ${where}`}
+          style={{ left: `${x}%`, top: `${y}%`, "--ki": `${0.3 + i * 0.35}s` }}
+          aria-hidden="true"
+        >
+          <div className="vj-kite-sway" style={{ "--kd": `${5.5 + i * 0.9}s`, "--kr0": `${r0}deg`, "--kr1": `${r1}deg`, transform: "translateX(-50%)" }}>
+            <Kite size={`calc(var(--hero-h) * ${s})`} colors={KITE_COLORS[c]} stringTo={to} />
+          </div>
+        </div>
+      ))}
+
+      {/* gold New Year sparkles */}
+      <Burst className="hidden lg:block" style={{ left: "26%", top: "2%", width: "calc(var(--hero-h) * 0.16)" }} delay={1.8} />
+      <Burst className="hidden lg:block" style={{ left: "64%", top: "1%", width: "calc(var(--hero-h) * 0.13)" }} delay={3} hue="#fff3c4" />
+
+      {/* the wish */}
+      <div className="relative h-full flex flex-col items-center justify-center text-center px-6 md:px-8" style={{ paddingBottom: "calc(var(--hero-h) * 0.27)" }}>
+        <div
+          className="absolute left-1/2 top-[40%] rounded-full pointer-events-none"
+          style={{ width: "min(150%, calc(var(--hero-h) * 1.45))", aspectRatio: "1.7", transform: "translate(-50%, -50%)", background: "radial-gradient(ellipse, rgba(22,2,10,0.62) 0%, rgba(22,2,10,0.35) 42%, rgba(22,2,10,0) 68%)" }}
+          aria-hidden="true"
+        />
+        {other && (
+          <div
+            className="vj-wish-eyebrow relative"
+            style={{ fontSize: "clamp(12px, calc(var(--hero-h) * 0.036), 24px)", color: "var(--gold-300)", fontFamily: "'Noto Serif Telugu', Cinzel, serif", letterSpacing: lang === "te" ? "0.25em" : "0.04em" }}
+          >
+            ✦ {other} ✦
+          </div>
+        )}
+        <h2
+          className="vj-wish-title relative vj-gold-text"
+          style={{ fontSize: "clamp(30px, min(calc(var(--hero-h) * 0.12), 10.5vw), 88px)", lineHeight: 1.12, fontWeight: 700, letterSpacing: "0.05em", marginTop: "calc(var(--hero-h) * 0.015)" }}
+        >
+          {tx(FESTIVE.wishTitle)}
+        </h2>
+        {tx(FESTIVE.wishTitle2) && (
+          <div
+            className="vj-wish-title2 relative vj-display italic"
+            style={{ fontSize: "clamp(24px, min(calc(var(--hero-h) * 0.085), 8vw), 60px)", lineHeight: 1.1, fontWeight: 600, color: "#ffe9b0", textShadow: "0 2px 12px rgba(22,2,10,0.6)", marginTop: "calc(var(--hero-h) * 0.01)" }}
+          >
+            {tx(FESTIVE.wishTitle2)}
+          </div>
+        )}
+        <span
+          className="vj-wish-rule relative block"
+          style={{ width: "min(70%, calc(var(--hero-h) * 0.6))", height: 1.5, margin: "calc(var(--hero-h) * 0.025) 0", background: "linear-gradient(90deg, rgba(242,196,90,0), #f2c45a 20%, #fff3c4 50%, #f2c45a 80%, rgba(242,196,90,0))" }}
+          aria-hidden="true"
+        />
+        {tx(FESTIVE.wishText) && (
+          <p
+            className="vj-wish-text relative vj-display italic max-w-2xl"
+            style={{ fontSize: "clamp(14px, calc(var(--hero-h) * 0.036), 24px)", color: "#fff1d6", lineHeight: 1.4, textShadow: "0 1px 8px rgba(22,2,10,0.6)" }}
+          >
+            {tx(FESTIVE.wishText)}
+          </p>
+        )}
+        <div className="vj-wish-sign relative flex items-center gap-3" style={{ marginTop: "calc(var(--hero-h) * 0.03)" }}>
+          <span className="h-px w-8" style={{ background: "var(--gold-500)" }} />
+          <img src={wordmarkGold} alt="Padmavathi Jewellers" style={{ height: "clamp(24px, calc(var(--hero-h) * 0.065), 44px)", width: "auto" }} />
+          <span className="h-px w-8" style={{ background: "var(--gold-500)" }} />
+        </div>
+      </div>
+
+      {/* the Pongal pot */}
+      <PongalPot className="vj-pot absolute left-1/2 pointer-events-none" style={{ bottom: "calc(var(--hero-h) * -0.02)", height: "calc(var(--hero-h) * 0.34)", width: "auto", transform: "translateX(-50%)", filter: "drop-shadow(0 10px 18px rgba(40,6,10,0.45))" }} />
+    </div>
+  );
+}
+
+// The wishes slide for the chosen theme.
+export function WishesSlide() {
+  return FESTIVE.theme === "sankranti" ? <SankrantiSlide /> : <DiwaliSlide />;
 }
